@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mosaic Team Concerns — Interactive Mind Map</title>
+<link rel="icon" type="image/svg+xml" href="mosaic-logo.svg">
+<style>
+  /* ============================================================
+     Mosaic Design Language
+     Typography: Neue Haas Grotesk → Helvetica Neue fallback
+     Primary: #FFFFFF  Deep Black: #040102  Orange 1: #FC6452
+     Orange 2: #FD8678  Dark Gray: #949494  Borders: #ECECEC
+     ============================================================ */
+  :root {
+    --bg: #ffffff;
+    --ink: #040102;
+    --ink-soft: #1a1a1a;
+    --muted: #949494;
+    --border: #ececec;
+    --border-soft: #f4f4f4;
+    --orange: #fc6452;
+    --orange-2: #fd8678;
+    --orange-tint: #fff2ef;
+    /* Bucket palette — kept distinct for legibility, shifted toward a warmer
+       Mosaic-aligned set. TECH uses the brand orange. */
+    --tech: #fc6452;
+    --product: #e8964b;
+    --adopt: #c9a94a;
+    --biz: #5fa377;
+    --team: #4a8fb5;
+    --reg: #6e63b5;
+    --mfg: #b5628f;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Neue Haas Grotesk Text", "Neue Haas Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ------- Nav ------- */
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 56px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: rgba(255,255,255,0.92);
+    backdrop-filter: saturate(180%) blur(10px); z-index: 50;
+  }
+  .nav .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+  .nav .brand img { height: 24px; width: auto; display: block; }
+  .nav .brand .tag {
+    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); border-left: 1px solid var(--border);
+    padding-left: 12px; margin-left: 4px; font-weight: 500;
+  }
+  .nav .right { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--muted);}
+  .who-chip {
+    background: #fff; color: var(--ink); border: 1px solid var(--border);
+    padding: 5px 12px; border-radius: 999px; cursor: pointer; font-weight: 500; font-size: 12px;
+    transition: border-color 160ms ease, color 160ms ease;
+  }
+  .who-chip:hover { border-color: var(--orange); color: var(--orange); }
+  .save-state { font-size: 11.5px; color: var(--muted); }
+  .save-state.ok { color: var(--ink); }
+  .save-state.ok::before { content: "●"; color: var(--orange); margin-right: 6px;}
+  .save-state.err { color: var(--orange); font-weight: 600; }
+
+  /* ------- Hero ------- */
+  .hero {
+    padding: 72px 56px 36px; max-width: 1600px;
+    display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: end;
+  }
+  .hero h1 {
+    font-family: "Neue Haas Grotesk Display", "Neue Haas Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 300; font-size: clamp(40px, 5vw, 64px); line-height: 1.02;
+    letter-spacing: -0.025em; margin: 0 0 18px;
+  }
+  .hero h1 em { font-style: normal; color: var(--orange); font-weight: 300;}
+  .hero .eyebrow {
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 18px; font-weight: 500;
+  }
+  .hero .eyebrow .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); margin-right: 8px; vertical-align: 1px;}
+  .hero .sub { font-size: 15px; line-height: 1.55; color: var(--ink-soft); max-width: 46ch; margin: 0 0 8px;}
+  .hero .sub .accent { color: var(--orange); font-weight: 500;}
+  .hero aside { font-size: 12px; color: var(--muted); line-height: 1.6;}
+  .hero aside strong { color: var(--ink); font-weight: 500;}
+
+  /* ------- Legend strip ------- */
+  .legend-strip {
+    padding: 0 56px 24px; display: flex; flex-wrap: wrap; gap: 18px;
+    align-items: center; border-bottom: 1px solid var(--border-soft);
+    margin-bottom: 32px;
+  }
+  .legend-strip .legend-item {
+    font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--muted); display: inline-flex; align-items: center; gap: 6px; font-weight: 500;
+  }
+  .legend-strip .legend-item i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .legend-strip .spacer { flex: 0 0 1px; height: 14px; background: var(--border); margin: 0 4px; }
+  .legend-strip .prio-chip {
+    font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
+    border: 1px solid var(--border); padding: 3px 10px; border-radius: 999px; font-weight: 600;
+    color: var(--muted); background: #fff;
+  }
+  .legend-strip .prio-chip.high { color: var(--orange); border-color: var(--orange); background: var(--orange-tint); }
+
+  /* ------- Stage ------- */
+  .stage { display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px; padding: 0 56px 56px; align-items: start; }
+  .canvas {
+    position: relative; width: 100%; aspect-ratio: 1 / 0.95;
+    background: #fff; border: 1px solid var(--border); border-radius: 4px;
+    overflow: hidden;
+  }
+  /* Subtle mosaic-pattern background in the canvas — faint diagonal grid */
+  .canvas::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(45deg, rgba(252,100,82,0.025) 25%, transparent 25%, transparent 75%, rgba(252,100,82,0.025) 75%),
+      linear-gradient(45deg, rgba(252,100,82,0.025) 25%, transparent 25%, transparent 75%, rgba(252,100,82,0.025) 75%);
+    background-size: 22px 22px;
+    background-position: 0 0, 11px 11px;
+    pointer-events: none;
+  }
+  svg { width: 100%; height: 100%; display: block; position: relative; z-index: 1;}
+
+  .label { font-weight: 600; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; pointer-events: none; }
+  .label-count { font-size: 10.5px; fill: var(--muted); font-weight: 400; letter-spacing: 0.08em; pointer-events: none;}
+  circle.bubble { fill-opacity: 0.18; stroke-width: 1.5; cursor: pointer; transition: fill-opacity 200ms ease, stroke-width 200ms ease; }
+  circle.bubble:hover { fill-opacity: 0.32; }
+  circle.bubble.active { fill-opacity: 0.42; stroke-width: 2.5; }
+  circle.bubble.drop-hover { fill-opacity: 0.5; stroke-width: 3; stroke-dasharray: 6 4; }
+  g.hotspot { cursor: pointer; }
+  g.hotspot circle { transition: transform 180ms ease, stroke-width 180ms ease; transform-box: fill-box; transform-origin: center; }
+  g.hotspot:hover circle { stroke-width: 2; transform: scale(1.18); }
+  g.hotspot.active circle { fill: var(--ink); stroke-width: 2; }
+  g.hotspot.active text { fill: #fff; }
+
+  /* ------- Sticky ------- */
+  .sticky {
+    position: absolute; width: 170px; min-height: 100px; padding: 12px 14px;
+    background: var(--orange-2); color: var(--ink); border-radius: 2px;
+    font-size: 13px; line-height: 1.35;
+    box-shadow: 0 8px 20px rgba(4,1,2,0.14), 0 2px 6px rgba(4,1,2,0.08);
+    transform: rotate(-2deg); cursor: grab; user-select: none;
+    font-family: "Caveat", "Marker Felt", cursive;
+  }
+  .sticky.dragging { cursor: grabbing; transform: rotate(-1deg) scale(1.04); z-index: 9999; box-shadow: 0 18px 40px rgba(4,1,2,0.22);}
+  .sticky .close { position: absolute; top: 2px; right: 8px; font-size: 14px; color: rgba(0,0,0,0.45); cursor: pointer; }
+
+  /* ------- Panel ------- */
+  .panel {
+    background: #fff; border: 1px solid var(--border); border-radius: 4px;
+    padding: 28px 30px; min-height: 520px;
+  }
+  .panel .crumb { font-size: 10.5px; color: var(--muted); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 10px; font-weight: 500;}
+  .panel h2 {
+    font-family: "Neue Haas Grotesk Display", "Neue Haas Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 28px; font-weight: 300; letter-spacing: -0.015em;
+    margin: 0 0 6px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  }
+  .panel h2 .pill {
+    font-family: "Neue Haas Grotesk Text", "Helvetica Neue", sans-serif;
+    font-size: 10.5px; letter-spacing: 0.08em; padding: 3px 9px; border-radius: 999px;
+    color: #fff; text-transform: uppercase; font-weight: 600;
+  }
+  .panel .q { font-size: 13px; color: var(--muted); margin: 0 0 20px; line-height: 1.5;}
+  .panel ul { margin: 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.55;}
+  .panel li {
+    margin-bottom: 14px; padding: 12px 0 12px 16px; border-left: 2px solid var(--border);
+    position: relative; transition: border-color 180ms ease;
+  }
+  .panel li:hover { border-left-color: var(--orange); }
+  .concern-meta { font-size: 10.5px; color: var(--muted); margin-top: 4px; letter-spacing: 0.02em;}
+  .concern-actions { display: inline-flex; gap: 4px; margin-left: 6px; }
+  .icon-btn { background: transparent; border: none; cursor: pointer; color: var(--muted); font-size: 13px; padding: 0 4px; transition: color 160ms ease;}
+  .icon-btn:hover { color: var(--orange); }
+
+  /* ------- Highlights ------- */
+  .highlight-box {
+    background: var(--orange-tint); border-left: 2px solid var(--orange);
+    border-radius: 0; padding: 14px 16px; margin: 0 0 24px;
+  }
+  .highlight-box h4 {
+    font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--orange); margin: 0 0 10px; font-weight: 600;
+  }
+  .highlight-cluster { margin-bottom: 12px; font-size: 13px; }
+  .highlight-cluster:last-child { margin-bottom: 0; }
+  .highlight-cluster .summary { font-weight: 500; color: var(--ink); }
+  .highlight-cluster .count { color: var(--muted); font-weight: 400; font-size: 11.5px; margin-left: 6px;}
+  .highlight-cluster .members { color: #555; margin: 4px 0 0; font-size: 12px; padding-left: 0; list-style: none;}
+  .highlight-cluster .members li {
+    padding: 3px 0 3px 16px; border: none; margin: 0;
+    position: relative;
+  }
+  .highlight-cluster .members li::before {
+    content: ""; position: absolute; left: 0; top: 11px;
+    width: 8px; height: 1px; background: var(--orange);
+  }
+
+  /* ------- Chips & tags ------- */
+  .prio {
+    display: inline-block; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 2px; margin-left: 8px; font-weight: 600; vertical-align: 1px;
+  }
+  .prio.high { color: var(--orange); background: var(--orange-tint); border: 1px solid rgba(252,100,82,0.3);}
+  .prio.normal { color: var(--muted); background: #fafafa; border: 1px solid var(--border);}
+  .tag-chip {
+    display: inline-block; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 2px; margin-left: 4px; font-weight: 600;
+  }
+
+  /* ------- Buttons ------- */
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-top: 22px; flex-wrap: wrap; padding-top: 20px; border-top: 1px solid var(--border-soft);}
+  button.btn {
+    background: var(--orange); color: #fff; border: none; padding: 10px 20px; border-radius: 2px;
+    font-size: 12px; cursor: pointer; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase;
+    font-family: inherit; transition: background 160ms ease;
+  }
+  button.btn:hover { background: #e5523f; }
+  button.btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--border); font-weight: 500; }
+  button.btn.secondary:hover { border-color: var(--ink); background: transparent; }
+  button.btn.danger { background: transparent; color: var(--orange); border: 1px solid var(--orange);}
+  button.btn.danger:hover { background: var(--orange); color: #fff; }
+
+  /* ------- Modals ------- */
+  .modal-bg { position: fixed; inset: 0; background: rgba(4,1,2,0.45); display: none; align-items: center; justify-content: center; z-index: 10000;}
+  .modal-bg.open { display: flex; }
+  .modal { background: #fff; border-radius: 4px; padding: 32px; width: 480px; max-width: 92vw; box-shadow: 0 30px 80px rgba(4,1,2,0.2);}
+  .modal h3 {
+    font-family: "Neue Haas Grotesk Display", "Helvetica Neue", sans-serif;
+    margin: 0 0 12px; font-size: 22px; font-weight: 300; letter-spacing: -0.015em;
+  }
+  .modal p { font-size: 13px; color: var(--muted); margin: 0 0 14px; line-height: 1.5;}
+  .modal textarea, .modal input[type=text] {
+    width: 100%; padding: 12px 14px; font-family: inherit; font-size: 14px;
+    border: 1px solid var(--border); border-radius: 2px; background: #fafafa;
+    transition: border-color 160ms ease, background 160ms ease;
+  }
+  .modal textarea:focus, .modal input[type=text]:focus { outline: none; border-color: var(--orange); background: #fff; }
+  .modal textarea { min-height: 100px; resize: vertical;}
+  .modal .row { display: flex; gap: 16px; align-items: center; margin: 14px 0; font-size: 12.5px; flex-wrap: wrap;}
+  .modal .row label { display: flex; align-items: center; gap: 6px; cursor: pointer;}
+  .modal .actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px;}
+  .modal .actions .right { display: flex; gap: 10px; }
+  .tag-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0;}
+  .tag-grid label {
+    font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: 2px; cursor: pointer;
+    text-align: center; color: var(--muted); transition: all 160ms ease;
+  }
+  .tag-grid input { display: none; }
+  .tag-grid label.checked { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+  .banner {
+    background: var(--orange-tint); border-left: 2px solid var(--orange);
+    color: var(--ink); padding: 14px 20px; margin: 16px 56px;
+    border-radius: 0; font-size: 13px; line-height: 1.5;
+  }
+  .banner strong { color: var(--orange); }
+
+  .drop-hint {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: #fff; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 8px 16px; border-radius: 2px; pointer-events: none; opacity: 0;
+    transition: opacity 200ms ease; font-weight: 500;
+  }
+  .drop-hint.show { opacity: 1; }
+
+  footer {
+    padding: 24px 56px 40px; font-size: 11px; color: var(--muted);
+    border-top: 1px solid var(--border); margin-top: 24px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  footer .foot-brand { display: flex; align-items: center; gap: 10px; }
+  footer .foot-brand img { height: 16px; width: auto; opacity: 0.5;}
+
+  @media (max-width: 980px) {
+    .nav, .hero, .legend-strip, .stage, .banner, footer { padding-left: 24px; padding-right: 24px; margin-left: 0; margin-right: 0;}
+    .hero { grid-template-columns: 1fr; padding-top: 48px;}
+    .stage { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="brand" href="#">
+    <img src="mosaic-logo.svg" alt="Mosaic Intelligence">
+    <span class="tag">Team Mind Map</span>
+  </a>
+  <div class="right">
+    <span class="save-state" id="saveState">Loading…</span>
+    <span class="who-chip" id="whoChip" onclick="openNameModal()">Set your name</span>
+  </div>
+</nav>
+
+<section class="hero">
+  <div>
+    <div class="eyebrow"><span class="dot"></span>Offsite · April 2026</div>
+    <h1>The concerns <em>on our minds</em>, mapped together.</h1>
+    <p class="sub">Every sticky is a concern the team raised. Click a bucket or an intersection to filter. Drop a new sticky on a bucket to add one. <span class="accent">Changes save for everyone.</span></p>
+  </div>
+  <aside>
+    <strong>How to use this.</strong><br>
+    Bubble size reflects how many concerns sit in each bucket. Intersection badges show concerns that span multiple buckets. Highlights surface themes where multiple concerns cluster together.
+  </aside>
+</section>
+
+<div class="legend-strip">
+  <span class="legend-item"><i style="background:var(--tech)"></i>Tech</span>
+  <span class="legend-item"><i style="background:var(--product)"></i>Product</span>
+  <span class="legend-item"><i style="background:var(--adopt)"></i>Adopt</span>
+  <span class="legend-item"><i style="background:var(--biz)"></i>Biz</span>
+  <span class="legend-item"><i style="background:var(--team)"></i>Team</span>
+  <span class="legend-item"><i style="background:var(--reg)"></i>Reg</span>
+  <span class="legend-item"><i style="background:var(--mfg)"></i>Mfg</span>
+  <span class="spacer"></span>
+  <span class="prio-chip high">High priority · offsite</span>
+  <span class="prio-chip">Added later</span>
+</div>
+
+<div id="configBanner" class="banner" style="display:none;">
+  <strong>Backend not configured.</strong> Open <code>index.html</code> and paste your Supabase <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> at the top of the script. See <code>README.md</code> for the 4-step setup.
+</div>
+
+<div class="stage">
+  <div class="canvas" id="canvas">
+    <svg id="map" viewBox="0 0 900 820" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="drop-hint" id="dropHint">Drop the sticky onto a bucket to add it</div>
+  </div>
+
+  <div class="panel" id="panel"></div>
+</div>
+
+<!-- Name Modal -->
+<div class="modal-bg" id="nameModal">
+  <div class="modal">
+    <h3>What's your name?</h3>
+    <p>So the team knows who added which concern. You only need to do this once per browser.</p>
+    <input type="text" id="nameInput" placeholder="e.g. Nancy Tran" />
+    <div class="actions">
+      <span></span>
+      <div class="right">
+        <button class="btn secondary" onclick="closeNameModal()">Cancel</button>
+        <button class="btn" onclick="saveName()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Concern Modal -->
+<div class="modal-bg" id="addModal">
+  <div class="modal">
+    <h3>Add a concern</h3>
+    <p>Type your concern, then drag the sticky note onto the bucket (or intersection) it belongs to.</p>
+    <textarea id="newConcernText" placeholder="e.g. We don't have a clear plan for sterilization validation…"></textarea>
+    <div class="row">
+      <label><input type="radio" name="prio" value="normal" checked> Normal priority</label>
+      <label><input type="radio" name="prio" value="high"> High priority</label>
+    </div>
+    <div class="actions">
+      <span></span>
+      <div class="right">
+        <button class="btn secondary" onclick="closeAddModal()">Cancel</button>
+        <button class="btn" onclick="createSticky()">Create sticky</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Concern Modal -->
+<div class="modal-bg" id="editModal">
+  <div class="modal">
+    <h3>Edit concern</h3>
+    <textarea id="editText"></textarea>
+    <div class="row">
+      <label><input type="radio" name="editPrio" value="normal"> Normal priority</label>
+      <label><input type="radio" name="editPrio" value="high"> High priority</label>
+    </div>
+    <p style="margin:6px 0 2px;"><strong>Buckets</strong> (pick one or more)</p>
+    <div class="tag-grid" id="editTagGrid"></div>
+    <div class="actions">
+      <button class="btn danger" onclick="deleteCurrent()">Delete</button>
+      <div class="right">
+        <button class="btn secondary" onclick="closeEditModal()">Cancel</button>
+        <button class="btn" onclick="saveEdit()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-brand">
+    <img src="mosaic-logo.svg" alt="Mosaic">
+    <span>Source: team offsite whiteboard · April 2026 · syncs every 20 seconds</span>
+  </div>
+  <div>Private and confidential · Property of Mosaic Intelligence Labs, Inc.</div>
+</footer>
+
+<script>
+// ================== SUPABASE CONFIG ==================
+// 1. Create a project at https://supabase.com
+// 2. Run setup.sql in the SQL Editor (creates table + seeds 25 concerns).
+// 3. Paste your Project URL and anon public key below (Settings → API).
+// 4. Redeploy to Netlify.
+const SUPABASE_URL      = "https://ugiialnouulkajmlrkmf.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVnaWlhbG5vdXVsa2FqbWxya21mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxNzkwMjcsImV4cCI6MjA5MTc1NTAyN30.f9x6dhz6Pqza4-qQJkP7izoe_YuSJ8VQgNldRgpLCm8";
+
+// ================== REST HELPER ==================
+const isConfigured = () =>
+  SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20
+  && !SUPABASE_URL.includes("PASTE_YOUR") && !SUPABASE_ANON_KEY.includes("PASTE_YOUR");
+
+const SB = {
+  _headers() {
+    return {
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+      "Content-Type": "application/json",
+      "Prefer": "return=representation",
+    };
+  },
+  async list() {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/concerns?select=*&order=created_at.asc`, { headers: this._headers() });
+    if (!r.ok) throw new Error("list failed: " + r.status);
+    return r.json();
+  },
+  async insert(row) {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/concerns`, { method: "POST", headers: this._headers(), body: JSON.stringify(row) });
+    if (!r.ok) throw new Error("insert failed: " + r.status);
+    const out = await r.json();
+    return Array.isArray(out) ? out[0] : out;
+  },
+  async update(id, patch) {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/concerns?id=eq.${id}`, { method: "PATCH", headers: this._headers(), body: JSON.stringify(patch) });
+    if (!r.ok) throw new Error("update failed: " + r.status);
+    const out = await r.json();
+    return Array.isArray(out) ? out[0] : out;
+  },
+  async remove(id) {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/concerns?id=eq.${id}`, { method: "DELETE", headers: this._headers() });
+    if (!r.ok) throw new Error("delete failed: " + r.status);
+    return true;
+  },
+};
+
+// ================== DATA ==================
+const BUCKETS = {
+  TECH:    { color: "#e85d4d", darker: "#a83325", question: "Can the core perception and control stack actually deliver on spec?" },
+  PRODUCT: { color: "#f0a23b", darker: "#a06416", question: "Is the product cohesive, integrated, and solving the right user problem?" },
+  ADOPT:   { color: "#e8c547", darker: "#8a6a1a", question: "Will anyone actually use it, and at what bar of readiness?" },
+  BIZ:     { color: "#6bbf78", darker: "#2e7b44", question: "Are we building something worth buying, and are we focused?" },
+  TEAM:    { color: "#4aa0c9", darker: "#266a8a", question: "Are we organized to ship coherent product?" },
+  REG:     { color: "#7a6ec4", darker: "#4c3f8f", question: "Can we clear regulatory without gutting the value prop?" },
+  MFG:     { color: "#c96ba6", darker: "#8a3d72", question: "Can we actually build it at quality and yield?" },
+};
+const BUCKET_KEYS = Object.keys(BUCKETS);
+
+// Live data — populated from Supabase.
+let CONCERNS = [];
+
+const CLUSTER_SUMMARIES = {
+  "impedance-viability": "Impedance may not be enough to navigate with — surfaced by multiple people.",
+  "map-quality":         "The pre-op map and CT-to-body divergence are the biggest open feasibility questions.",
+  "realtime-latency":    "Real-time visualization and compute headroom are a shared worry.",
+  "ux-pcu":              "PCU ease-of-use and force feedback are a repeated UX concern.",
+  "user-understanding":  "We don't deeply understand what interventionalists need, and the eng↔clinical handoff is weak.",
+  "workflow-integration":"Fitting into the existing cath lab (including IVUS) is a repeated concern.",
+  "value-prop":          "Is fluoroless actually better than fluoro for navigation?",
+  "readiness-ubiquity":  "How do we know when the product is ready and worth buying — vs. a niche premium disposable?",
+  "focus":               "Scope creep and trying to do too much — the same concern from two angles.",
+  "silos":               "Siloed subteams producing incompatible components.",
+  "regulatory-path":     "The regulatory pathway could cut features so hard the value prop breaks.",
+  "mfg-tradeoffs":       "Manufacturability vs. performance is a shared trade-off across the sensor stack.",
+};
+
+// ================== LAYOUT ==================
+const K = 32;
+const BUBBLE_POS = [
+  { key: "TECH",    cx: 310, cy: 360 },
+  { key: "PRODUCT", cx: 500, cy: 370 },
+  { key: "ADOPT",   cx: 640, cy: 220 },
+  { key: "BIZ",     cx: 720, cy: 380 },
+  { key: "TEAM",    cx: 560, cy: 580 },
+  { key: "REG",     cx: 700, cy: 590 },
+  { key: "MFG",     cx: 260, cy: 600 },
+];
+const INTERSECTIONS = [
+  { buckets: ["TECH","PRODUCT"],      cx: 410, cy: 365 },
+  { buckets: ["TECH","MFG"],          cx: 285, cy: 485 },
+  { buckets: ["TECH","REG"],          cx: 500, cy: 490 },
+  { buckets: ["PRODUCT","TEAM"],      cx: 540, cy: 475 },
+  { buckets: ["PRODUCT","ADOPT"],     cx: 580, cy: 300 },
+  { buckets: ["BIZ","ADOPT"],         cx: 700, cy: 300 },
+  { buckets: ["BIZ","TEAM"],          cx: 645, cy: 490 },
+  { buckets: ["REG","PRODUCT","BIZ"], cx: 655, cy: 445 },
+];
+
+// ================== HELPERS ==================
+function countFor(bucket) { return CONCERNS.filter(c => (c.tags||[]).includes(bucket)).length; }
+function concernsForBucket(bucket) { return CONCERNS.filter(c => (c.tags||[]).includes(bucket)); }
+function concernsForExact(tagSet) {
+  const set = new Set(tagSet);
+  return CONCERNS.filter(c => (c.tags||[]).length === set.size && (c.tags||[]).every(t => set.has(t)));
+}
+function allBubbles() {
+  return BUBBLE_POS.map(b => {
+    const count = countFor(b.key);
+    return { ...b, count, r: K * Math.sqrt(Math.max(count, 1)), color: BUCKETS[b.key].color, darker: BUCKETS[b.key].darker };
+  });
+}
+function escapeHtml(s) {
+  return String(s||"").replace(/[&<>"']/g, ch => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[ch]));
+}
+function fmtDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+// ================== USER NAME ==================
+const NAME_KEY = "mosaic.mindmap.user";
+function getUserName() { return localStorage.getItem(NAME_KEY) || ""; }
+function setUserName(n) { localStorage.setItem(NAME_KEY, n); updateWhoChip(); }
+function updateWhoChip() {
+  const n = getUserName();
+  const chip = document.getElementById("whoChip");
+  chip.textContent = n ? `Signed in as ${n} · change` : "Set your name";
+}
+
+function openNameModal() {
+  document.getElementById("nameInput").value = getUserName();
+  document.getElementById("nameModal").classList.add("open");
+  document.getElementById("nameInput").focus();
+}
+function closeNameModal() { document.getElementById("nameModal").classList.remove("open"); }
+function saveName() {
+  const v = document.getElementById("nameInput").value.trim();
+  if (!v) return;
+  setUserName(v);
+  closeNameModal();
+  if (_pendingAfterName) { const fn = _pendingAfterName; _pendingAfterName = null; fn(); }
+}
+let _pendingAfterName = null;
+function requireName(then) {
+  if (getUserName()) { then(); return; }
+  _pendingAfterName = then;
+  openNameModal();
+}
+
+// ================== STATUS ==================
+function setStatus(text, kind) {
+  const el = document.getElementById("saveState");
+  el.textContent = text;
+  el.className = "save-state" + (kind ? " " + kind : "");
+}
+
+// ================== RENDER SVG ==================
+const svg = document.getElementById("map");
+const NS = "http://www.w3.org/2000/svg";
+
+function renderSVG() {
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  const bubbles = allBubbles();
+
+  bubbles.forEach(b => {
+    const c = document.createElementNS(NS,"circle");
+    c.setAttribute("class","bubble");
+    c.setAttribute("cx", b.cx); c.setAttribute("cy", b.cy); c.setAttribute("r", b.r);
+    c.setAttribute("fill", b.color); c.setAttribute("stroke", b.color);
+    c.dataset.bucket = b.key;
+    c.addEventListener("click", e => { e.stopPropagation(); select({type:"bucket", key:b.key}); });
+    svg.appendChild(c);
+  });
+
+  bubbles.forEach(b => {
+    const t = document.createElementNS(NS,"text");
+    t.setAttribute("class","label");
+    t.setAttribute("x", b.cx); t.setAttribute("y", b.cy - b.r - 10);
+    t.setAttribute("text-anchor","middle"); t.setAttribute("fill", b.darker);
+    t.textContent = b.key;
+    svg.appendChild(t);
+
+    const n = document.createElementNS(NS,"text");
+    n.setAttribute("class","label-count");
+    n.setAttribute("x", b.cx); n.setAttribute("y", b.cy - b.r + 4);
+    n.setAttribute("text-anchor","middle"); n.setAttribute("fill", b.darker);
+    n.textContent = `${b.count} concern${b.count===1?"":"s"}`;
+    svg.appendChild(n);
+  });
+
+  INTERSECTIONS.forEach(i => {
+    const count = concernsForExact(i.buckets).length;
+    if (count === 0) return;
+    const g = document.createElementNS(NS,"g");
+    g.setAttribute("class","hotspot");
+    g.dataset.key = i.buckets.join("+");
+    const c = document.createElementNS(NS,"circle");
+    c.setAttribute("cx", i.cx); c.setAttribute("cy", i.cy); c.setAttribute("r", 15);
+    c.setAttribute("fill","#ffffff"); c.setAttribute("stroke","#333"); c.setAttribute("stroke-width","1.5");
+    const t = document.createElementNS(NS,"text");
+    t.setAttribute("x", i.cx); t.setAttribute("y", i.cy + 4);
+    t.setAttribute("text-anchor","middle"); t.setAttribute("font-size","11"); t.setAttribute("font-weight","700");
+    t.setAttribute("fill","#222"); t.textContent = count;
+    g.appendChild(c); g.appendChild(t);
+    g.addEventListener("click", e => { e.stopPropagation(); select({type:"intersection", buckets:i.buckets}); });
+    const title = document.createElementNS(NS,"title");
+    title.textContent = i.buckets.join(" ∩ ") + `  (${count})`;
+    g.appendChild(title);
+    svg.appendChild(g);
+  });
+}
+
+svg.addEventListener("click", () => select(null));
+
+// ================== RENDER PANEL ==================
+const panel = document.getElementById("panel");
+
+function clustersFor(items) {
+  const map = new Map();
+  items.forEach(c => {
+    if (!c.cluster) return;
+    if (!map.has(c.cluster)) map.set(c.cluster, []);
+    map.get(c.cluster).push(c);
+  });
+  return [...map.entries()].filter(([k, v]) => v.length >= 2);
+}
+
+function renderHighlights(items) {
+  const clusters = clustersFor(items);
+  if (clusters.length === 0) return "";
+  const body = clusters.map(([key, members]) => {
+    const summary = CLUSTER_SUMMARIES[key] || `Shared theme across ${members.length} concerns.`;
+    const list = members.map(m => `<li>${escapeHtml(m.text)}</li>`).join("");
+    return `
+      <div class="highlight-cluster">
+        <div class="summary">${escapeHtml(summary)}<span class="count">${members.length} related</span></div>
+        <ul class="members">${list}</ul>
+      </div>
+    `;
+  }).join("");
+  return `
+    <div class="highlight-box">
+      <h4>⚡ Highlights — overlapping concerns</h4>
+      ${body}
+    </div>
+  `;
+}
+
+function renderConcernList(items) {
+  const li = items.map(c => {
+    const prio = `<span class="prio ${c.priority}">${c.priority === "high" ? "High" : "Added"}</span>`;
+    let chips = "";
+    if ((c.tags||[]).length > 1) {
+      chips = c.tags.map(t => BUCKETS[t] ? `<span class="tag-chip" style="background:${BUCKETS[t].color}18;color:${BUCKETS[t].color};border:1px solid ${BUCKETS[t].color}55;">${t}</span>` : "").join("");
+    }
+    const actions = `
+      <span class="concern-actions">
+        <button class="icon-btn" title="Edit" onclick="openEditModal('${c.id}')">✎</button>
+      </span>`;
+    const meta = `<div class="concern-meta">by ${escapeHtml(c.author||"—")} · ${fmtDate(c.created_at)}</div>`;
+    return `<li>${escapeHtml(c.text)}${prio}${chips}${actions}${meta}</li>`;
+  }).join("");
+  return `<ul>${li}</ul>`;
+}
+
+let _currentSel = null;
+function select(sel) {
+  _currentSel = sel;
+  svg.querySelectorAll(".bubble").forEach(n => n.classList.remove("active"));
+  svg.querySelectorAll(".hotspot").forEach(n => n.classList.remove("active"));
+
+  let crumb = "All buckets";
+  let title = "All concerns";
+  let question = "Click a bucket or intersection badge to filter. Click the Add concern button to add a new sticky.";
+  let items = CONCERNS.slice();
+  let pillHtml = "";
+
+  if (sel && sel.type === "bucket") {
+    crumb = "Bucket";
+    title = sel.key;
+    question = BUCKETS[sel.key].question;
+    items = concernsForBucket(sel.key);
+    pillHtml = `<span class="pill" style="background:${BUCKETS[sel.key].color}">${items.length}</span>`;
+    svg.querySelectorAll(`.bubble`).forEach(n => { if (n.dataset.bucket === sel.key) n.classList.add("active"); });
+  } else if (sel && sel.type === "intersection") {
+    crumb = "Intersection";
+    title = sel.buckets.join(" ∩ ");
+    question = `Concerns that live in ${sel.buckets.join(" and ")} at the same time.`;
+    items = concernsForExact(sel.buckets);
+    pillHtml = `<span class="pill" style="background:#333">${items.length}</span>`;
+    svg.querySelectorAll(`.hotspot`).forEach(n => { if (n.dataset.key === sel.buckets.join("+")) n.classList.add("active"); });
+    svg.querySelectorAll(`.bubble`).forEach(n => { if (sel.buckets.includes(n.dataset.bucket)) n.classList.add("active"); });
+  }
+
+  panel.innerHTML = `
+    <div class="crumb">${crumb}</div>
+    <h2>${escapeHtml(title)} ${pillHtml}</h2>
+    <p class="q">${escapeHtml(question)}</p>
+    ${renderHighlights(items)}
+    ${renderConcernList(items)}
+    <div class="toolbar">
+      <button class="btn" onclick="openAddModal()">+ Add concern</button>
+      <button class="btn secondary" onclick="select(null)">Show all</button>
+    </div>
+  `;
+}
+
+function rerender() { renderSVG(); select(_currentSel); }
+
+// ================== ADD + DRAG ==================
+const addModal = document.getElementById("addModal");
+function openAddModal() { requireName(() => { addModal.classList.add("open"); document.getElementById("newConcernText").focus(); }); }
+function closeAddModal() { addModal.classList.remove("open"); document.getElementById("newConcernText").value = ""; }
+
+function createSticky() {
+  const text = document.getElementById("newConcernText").value.trim();
+  if (!text) return;
+  const prio = document.querySelector("input[name=prio]:checked").value;
+  closeAddModal();
+  spawnSticky(text, prio);
+}
+
+const canvas = document.getElementById("canvas");
+const dropHint = document.getElementById("dropHint");
+
+function spawnSticky(text, priority) {
+  const el = document.createElement("div");
+  el.className = "sticky";
+  el.innerHTML = `<span class="close">×</span>${escapeHtml(text)}`;
+  const cw = canvas.clientWidth;
+  el.style.left = (cw/2 - 80) + "px";
+  el.style.top = "20px";
+  canvas.appendChild(el);
+  dropHint.classList.add("show");
+
+  el.querySelector(".close").addEventListener("click", e => {
+    e.stopPropagation(); el.remove(); dropHint.classList.remove("show");
+  });
+
+  let startX, startY, origLeft, origTop, dragging = false;
+  el.addEventListener("mousedown", down);
+  el.addEventListener("touchstart", e => { down(e.touches[0]); e.preventDefault(); }, {passive:false});
+
+  function down(e) {
+    dragging = true;
+    el.classList.add("dragging");
+    const rect = el.getBoundingClientRect();
+    startX = e.clientX; startY = e.clientY;
+    origLeft = rect.left - canvas.getBoundingClientRect().left;
+    origTop = rect.top - canvas.getBoundingClientRect().top;
+    document.addEventListener("mousemove", move);
+    document.addEventListener("mouseup", up);
+    document.addEventListener("touchmove", moveTouch, {passive:false});
+    document.addEventListener("touchend", up);
+  }
+  function move(e) {
+    if (!dragging) return;
+    const nx = origLeft + (e.clientX - startX);
+    const ny = origTop + (e.clientY - startY);
+    el.style.left = nx + "px"; el.style.top = ny + "px";
+    highlightDrop(nx + el.offsetWidth/2, ny + el.offsetHeight/2);
+  }
+  function moveTouch(e) { move(e.touches[0]); e.preventDefault(); }
+  async function up() {
+    if (!dragging) return;
+    dragging = false;
+    el.classList.remove("dragging");
+    document.removeEventListener("mousemove", move);
+    document.removeEventListener("mouseup", up);
+    document.removeEventListener("touchmove", moveTouch);
+    document.removeEventListener("touchend", up);
+    const cxPx = parseFloat(el.style.left) + el.offsetWidth/2;
+    const cyPx = parseFloat(el.style.top) + el.offsetHeight/2;
+    const svgPt = pxToSvg(cxPx, cyPx);
+    const hitBuckets = bucketsContaining(svgPt.x, svgPt.y);
+    clearDropHighlights();
+    if (hitBuckets.length === 0) return;
+    // Persist
+    setStatus("Saving…");
+    try {
+      const row = { text, tags: hitBuckets, priority, cluster: null, author: getUserName() || "Anonymous" };
+      const saved = await SB.insert(row);
+      CONCERNS.push(saved);
+      el.remove();
+      dropHint.classList.remove("show");
+      if (hitBuckets.length === 1) select({type:"bucket", key: hitBuckets[0]});
+      else {
+        const match = INTERSECTIONS.find(i =>
+          i.buckets.length === hitBuckets.length &&
+          i.buckets.every(b => hitBuckets.includes(b)));
+        select(match ? {type:"intersection", buckets: match.buckets} : {type:"bucket", key: hitBuckets[0]});
+      }
+      renderSVG();
+      setStatus("Saved ✓", "ok");
+    } catch (err) {
+      console.error(err);
+      setStatus("Error saving — try again", "err");
+    }
+  }
+
+  function highlightDrop(cxPx, cyPx) {
+    const svgPt = pxToSvg(cxPx, cyPx);
+    const hit = new Set(bucketsContaining(svgPt.x, svgPt.y));
+    svg.querySelectorAll(".bubble").forEach(n => {
+      if (hit.has(n.dataset.bucket)) n.classList.add("drop-hover");
+      else n.classList.remove("drop-hover");
+    });
+  }
+  function clearDropHighlights() {
+    svg.querySelectorAll(".bubble").forEach(n => n.classList.remove("drop-hover"));
+  }
+}
+
+function pxToSvg(xPx, yPx) {
+  const rect = svg.getBoundingClientRect();
+  const canvasRect = canvas.getBoundingClientRect();
+  const relX = xPx + (canvasRect.left - rect.left);
+  const relY = yPx + (canvasRect.top - rect.top);
+  const scaleX = 900 / rect.width;
+  const scaleY = 820 / rect.height;
+  return { x: relX * scaleX, y: relY * scaleY };
+}
+function bucketsContaining(x, y) {
+  return allBubbles().filter(b => {
+    const dx = x - b.cx, dy = y - b.cy;
+    return Math.sqrt(dx*dx + dy*dy) <= b.r;
+  }).map(b => b.key);
+}
+
+// ================== EDIT / DELETE ==================
+let _editingId = null;
+function openEditModal(id) {
+  const c = CONCERNS.find(x => String(x.id) === String(id));
+  if (!c) return;
+  requireName(() => {
+    _editingId = c.id;
+    document.getElementById("editText").value = c.text;
+    document.querySelectorAll("input[name=editPrio]").forEach(r => { r.checked = (r.value === c.priority); });
+    // Build tag grid
+    const grid = document.getElementById("editTagGrid");
+    grid.innerHTML = BUCKET_KEYS.map(k => {
+      const checked = (c.tags||[]).includes(k) ? "checked" : "";
+      return `<label class="${checked?'checked':''}"><input type="checkbox" value="${k}" ${checked} onchange="this.parentElement.classList.toggle('checked', this.checked)"><span>${k}</span></label>`;
+    }).join("");
+    document.getElementById("editModal").classList.add("open");
+  });
+}
+function closeEditModal() { document.getElementById("editModal").classList.remove("open"); _editingId = null; }
+async function saveEdit() {
+  if (!_editingId) return;
+  const text = document.getElementById("editText").value.trim();
+  if (!text) return;
+  const priority = document.querySelector("input[name=editPrio]:checked").value;
+  const tags = [...document.querySelectorAll("#editTagGrid input:checked")].map(i => i.value);
+  if (tags.length === 0) { alert("Pick at least one bucket."); return; }
+  setStatus("Saving…");
+  try {
+    const patch = { text, priority, tags, updated_at: new Date().toISOString() };
+    const saved = await SB.update(_editingId, patch);
+    const idx = CONCERNS.findIndex(x => String(x.id) === String(_editingId));
+    if (idx !== -1) CONCERNS[idx] = saved || { ...CONCERNS[idx], ...patch };
+    closeEditModal();
+    rerender();
+    setStatus("Saved ✓", "ok");
+  } catch (err) {
+    console.error(err);
+    setStatus("Error saving — try again", "err");
+  }
+}
+async function deleteCurrent() {
+  if (!_editingId) return;
+  if (!confirm("Delete this concern for everyone?")) return;
+  setStatus("Deleting…");
+  try {
+    await SB.remove(_editingId);
+    CONCERNS = CONCERNS.filter(x => String(x.id) !== String(_editingId));
+    closeEditModal();
+    rerender();
+    setStatus("Deleted ✓", "ok");
+  } catch (err) {
+    console.error(err);
+    setStatus("Error deleting — try again", "err");
+  }
+}
+
+// ================== LOAD + POLL ==================
+async function loadAll() {
+  try {
+    const rows = await SB.list();
+    CONCERNS = rows || [];
+    rerender();
+    setStatus(`Synced · ${CONCERNS.length} concerns`, "ok");
+  } catch (err) {
+    console.error(err);
+    setStatus("Error loading — check config", "err");
+  }
+}
+
+function startPolling() {
+  setInterval(async () => {
+    try {
+      const rows = await SB.list();
+      // Only re-render if something changed
+      if (rows.length !== CONCERNS.length ||
+          JSON.stringify(rows.map(r=>r.id+r.updated_at)) !== JSON.stringify(CONCERNS.map(r=>r.id+r.updated_at))) {
+        CONCERNS = rows;
+        rerender();
+        setStatus(`Synced · ${CONCERNS.length} concerns`, "ok");
+      }
+    } catch (e) { /* silent */ }
+  }, 20000);
+}
+
+// ================== INIT ==================
+updateWhoChip();
+if (!isConfigured()) {
+  document.getElementById("configBanner").style.display = "block";
+  setStatus("Backend not configured", "err");
+  renderSVG(); select(null);
+} else {
+  loadAll().then(startPolling);
+}
+</script>
+</body>
+</html>
